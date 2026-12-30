@@ -57,6 +57,17 @@ const ANSWERS_GENERIC: &'static [&str] = &[
     "🇬🇧🚬",
     "erm.. what the deuce?"
 ];
+
+const ANSWERS_NO_QUESTION: &'static [&str] = &[
+    "girl idk",
+    "Fun fact: you mean so much to me, pookie",
+    //brezhnev jumpscare
+    "https://gifconvert.vxtwitter.com/convert.avif?url=https://video.twimg.com/tweet_video/HWzuw-9WgAA80HK.mp4",
+    "people are saying this",
+    "this isn't a question, you dumb cunt",
+    "stop. please."
+];
+
 #[async_trait]
 impl EventHandler for Handler {
     async fn message(&self, ctx: Context, msg: Message) {
@@ -77,7 +88,7 @@ impl EventHandler for Handler {
 
 async fn parse_mentioned_message(cache_http: impl CacheHttp, message: &Message) {
     let lowercase = message.content.to_lowercase();
-    let mut response: String = String::from("girl, idk.");
+    let response: String;
     if lowercase.contains("is this true")
         || lowercase.contains("is this real")
         || lowercase.contains("is that real")
@@ -86,6 +97,9 @@ async fn parse_mentioned_message(cache_http: impl CacheHttp, message: &Message) 
         response = pick_true_message();
     } else if message.content.ends_with("?") {
         response = pick_generic_answer();
+    }
+    else {
+        response = pick_no_question_answer();
     }
     if let Err(error_reason) = message.reply(cache_http, response).await {
         eprintln!("Error sending message: {error_reason:?}");
@@ -98,4 +112,8 @@ fn pick_true_message() -> String {
 
 fn pick_generic_answer() -> String {
     String::from(ANSWERS_GENERIC[thread_rng().gen_range(0..ANSWERS_GENERIC.len())])
+}
+
+fn pick_no_question_answer() -> String {
+    String::from(ANSWERS_NO_QUESTION[thread_rng().gen_range(0..ANSWERS_NO_QUESTION.len())])
 }
